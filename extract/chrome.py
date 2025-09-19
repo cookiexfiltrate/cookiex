@@ -33,16 +33,18 @@ def extract_cookies():
         cursor = conn.cursor()
 
         try:
-            cursor.execute("SELECT host_key, name, encrypted_value FROM cookies")
-            for host, name, encrypted in cursor.fetchall():
+            cursor.execute("SELECT host_key, name, encrypted_value, creation_utc FROM cookies")
+            for host, name, encrypted, creation_utc in cursor.fetchall():
                 try:
                     decrypted = win32crypt.CryptUnprotectData(encrypted, None, None, None, 0)[1].decode()
                 except Exception:
                     decrypted = ''
                 cookies.append({
                     'host': host,
+                    'domain': host,
                     'name': name,
-                    'value': decrypted
+                    'value': decrypted,
+                    'creation_utc': creation_utc if creation_utc is not None else 0
                 })
         finally:
             cursor.close()
@@ -62,8 +64,10 @@ def extract_cookies():
             for host, name in cursor.fetchall():
                 cookies.append({
                     'host': host,
+                    'domain': host,
                     'name': name,
-                    'value': "[encrypted]"
+                    'value': "[encrypted]",
+                    'creation_utc': 0
                 })
         finally:
             cursor.close()

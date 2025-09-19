@@ -7,6 +7,7 @@ import getpass
 from extract import chrome
 from storage.vault import save_vault
 from storage.vault import load_vault
+from restore.chrome import restore_chrome
 
 
 def banner():
@@ -23,6 +24,7 @@ def main():
     parser.add_argument('--browser', choices=['chrome'], default='chrome', help='Browser to extract cookies from')
     parser.add_argument('--output', help='Output encrypted vault file path')
     parser.add_argument('--decrypt', help='Path to encrypted vault to decrypt and inspect')
+    parser.add_argument('--restore', help='Path to encrypted vault to restore cookies into browser')
     args = parser.parse_args()
 
     if args.decrypt:
@@ -34,6 +36,12 @@ def main():
         print(f" - Cookies: {len(vault['cookies'])}")
         for cookie in vault['cookies'][:5]:
             print(f"   • {cookie['host']} | {cookie['name']} = {cookie['value'][:20]}...")
+        return
+
+    if args.restore:
+        pw = getpass.getpass("[?] Enter passphrase to decrypt vault: ")
+        vault = load_vault(args.restore, pw)
+        restore_chrome(vault['cookies'])
         return
 
     banner()
