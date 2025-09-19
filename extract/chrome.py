@@ -25,8 +25,12 @@ def extract_cookies():
         if not local_app_data:
             return cookies
 
-        chrome_path = Path(local_app_data) / 'Google' / 'Chrome' / 'User Data' / 'Default' / 'Cookies'
-        if not chrome_path.exists():
+        chrome_paths = [
+            Path(local_app_data) / 'Google' / 'Chrome' / 'User Data' / 'Default' / 'Cookies',
+            Path(local_app_data) / 'Google' / 'Chrome' / 'User Data' / 'Default' / 'Network' / 'Cookies'
+        ]
+        chrome_path = next((p for p in chrome_paths if p.exists()), None)
+        if not chrome_path:
             return cookies
 
         conn = sqlite3.connect(chrome_path)

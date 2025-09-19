@@ -10,7 +10,16 @@ def get_chrome_cookie_path():
     if system == "Darwin":  # macOS
         return os.path.expanduser("~/Library/Application Support/Google/Chrome/Default/Cookies")
     elif system == "Windows":
-        return os.path.join(os.environ['LOCALAPPDATA'], r"Google\Chrome\User Data\Default\Cookies")
+        # Chrome 115+ moved cookies to Network/Cookies
+        base_path = os.path.join(os.environ['LOCALAPPDATA'], r"Google\Chrome\User Data\Default")
+        new_path = os.path.join(base_path, r"Network\Cookies")
+        legacy_path = os.path.join(base_path, "Cookies")
+        if os.path.exists(new_path):
+            return new_path
+        elif os.path.exists(legacy_path):
+            return legacy_path
+        else:
+            raise FileNotFoundError("Neither legacy nor new Chrome cookie DB found on Windows.")
     else:
         raise Exception("Unsupported OS for Chrome cookie restoration")
 
